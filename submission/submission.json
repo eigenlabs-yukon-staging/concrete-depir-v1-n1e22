@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^22",
+  "title": "Split download (half the database per server, no query) at n = 10^22: storage and preprocessing at the floor n/2",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For every integer n0 >= 2, the two-server split-download scheme of proof.md (server 1 stores the first ceil(n0/2) database bits, server 2 the last floor(n0/2), empty queries, each server returns its whole half, the client selects bit i with a multiplexer tree) is perfectly correct and perfectly private, with S_j = h_j, R_j = B_j = ceil(h_j/32768), U_j = h_j, G_A,j = G_P,j = 0, C_q,j = 0, C_a,j = h_j (h_1 = ceil(n0/2), h_2 = floor(n0/2)), G_Q = 0 and G_R = 3(n0 - 1), exactly as stated in proof.md section 0 and computed by costs.py.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -14,59 +14,59 @@
         "size": "1e22",
         "kind": "theorem",
         "data": {
-          "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "family": "split-download",
+          "variant": "halves",
+          "params": "integer n0 >= 2",
+          "costs_sha256": "bbebec76eb776906087ee538e3749722e2c682efa0d541200ac37a286d609b54",
           "headline_point": {
-            "id": "m66D21",
-            "n0": "2918558157008425451520",
+            "id": "half1e22",
+            "n0": "10000000000000000000000",
             "s1": [
-              "2417851639229258349412352",
-              "254617606596",
-              "254617606596",
-              "8343309732937728",
-              "66",
-              "50666418987967506870042624",
-              "66",
-              "8343309732937728"
+              "5000000000000000000000",
+              "152587890625000000",
+              "152587890625000000",
+              "5000000000000000000000",
+              "0",
+              "0",
+              "0",
+              "5000000000000000000000"
             ],
             "s2": [
-              "2417851639229258349412352",
-              "254617606596",
-              "254617606596",
-              "8343309732937728",
-              "66",
-              "50666418987967506870042624",
-              "66",
-              "8343309732937728"
+              "5000000000000000000000",
+              "152587890625000000",
+              "152587890625000000",
+              "5000000000000000000000",
+              "0",
+              "0",
+              "0",
+              "5000000000000000000000"
             ],
-            "gq": "59931",
-            "gr": "33373493549357438",
+            "gq": "0",
+            "gr": "29999999999999999999997",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
-            "kind": "copies",
-            "x": "m66D21",
+            "kind": "pad",
+            "x": "half1e22",
             "y": "",
             "a": "1",
             "b": "1"
           },
           "exact_scores": {
-            "W": "33373238931751176",
-            "S": "9671406556917033397649408",
-            "C": "33373238931750978",
-            "L": "133493974197490154",
-            "P": "212337082508787060877819904"
+            "W": "5000000000000000000000",
+            "S": "5000000000000000000000",
+            "C": "5000000000000000000000",
+            "L": "29999999999999999999997",
+            "P": "5000000000000000000000"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 33373238931751176 at n = 10^22 (copies of m66D21).",
+      "statement": "Server work W = 5000000000000000000000 at n = 10^22 (native point half1e22 used as is, n0 = n).",
       "score": {
-        "numerator": "33373238931751176",
+        "numerator": "5000000000000000000000",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 9671406556917033397649408 bits at n = 10^22 (copies of m66D21).",
+      "statement": "Per-server storage S = 5000000000000000000000 bits at n = 10^22 (native point half1e22, n0 = n).",
       "score": {
-        "numerator": "9671406556917033397649408",
+        "numerator": "5000000000000000000000",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 33373238931750978 bits at n = 10^22 (copies of m66D21).",
+      "statement": "Per-server communication C = 5000000000000000000000 bits at n = 10^22 (native point half1e22, n0 = n).",
       "score": {
-        "numerator": "33373238931750978",
+        "numerator": "5000000000000000000000",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 133493974197490154 gates at n = 10^22 (copies of m66D21).",
+      "statement": "Client work L = 29999999999999999999997 gates at n = 10^22 (native point half1e22, n0 = n).",
       "score": {
-        "numerator": "133493974197490154",
+        "numerator": "29999999999999999999997",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 212337082508787060877819904 units at n = 10^22 (copies of m66D21).",
+      "statement": "Preprocessing P = 5000000000000000000000 units at n = 10^22 (native point half1e22, n0 = n).",
       "score": {
-        "numerator": "212337082508787060877819904",
+        "numerator": "5000000000000000000000",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (exhaustive reconstruction-circuit evaluation, gate count, ODC scan, whole-protocol simulation) and emit the declared native point in the Docker sandbox.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -166,47 +166,47 @@
         "k": 22,
         "pts": [
           {
-            "id": "m66D21",
-            "n0": "2918558157008425451520",
+            "id": "half1e22",
+            "n0": "10000000000000000000000",
             "s1": [
-              "2417851639229258349412352",
-              "254617606596",
-              "254617606596",
-              "8343309732937728",
-              "66",
-              "50666418987967506870042624",
-              "66",
-              "8343309732937728"
+              "5000000000000000000000",
+              "152587890625000000",
+              "152587890625000000",
+              "5000000000000000000000",
+              "0",
+              "0",
+              "0",
+              "5000000000000000000000"
             ],
             "s2": [
-              "2417851639229258349412352",
-              "254617606596",
-              "254617606596",
-              "8343309732937728",
-              "66",
-              "50666418987967506870042624",
-              "66",
-              "8343309732937728"
+              "5000000000000000000000",
+              "152587890625000000",
+              "152587890625000000",
+              "5000000000000000000000",
+              "0",
+              "0",
+              "0",
+              "5000000000000000000000"
             ],
-            "gq": "59931",
-            "gr": "33373493549357438",
+            "gq": "0",
+            "gr": "29999999999999999999997",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m66D21",
+          "kind": "pad",
+          "x": "half1e22",
           "y": "",
           "a": "1",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "33373238931751176",
-          "S": "9671406556917033397649408",
-          "C": "33373238931750978",
-          "L": "133493974197490154",
-          "P": "212337082508787060877819904"
+          "W": "5000000000000000000000",
+          "S": "5000000000000000000000",
+          "C": "5000000000000000000000",
+          "L": "29999999999999999999997",
+          "P": "5000000000000000000000"
         }
       }
     }
