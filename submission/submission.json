@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^22",
+  "title": "FD pair-XOR + split download: direct sums for W within S <= 2n (-27%) and 1.1n, plus the 967n W record sum, at n = 10^22",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "Theorem 1: for every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md Part I (one 4 KiB record per evaluation point, w = 32768 copies, pair-XOR reconstruction client of Part I section 4.4) is perfectly correct and perfectly private, with S_j = w 2^m, R_j = B_j = V(m,r), U_j = w V(m,r), G_A,j = m, G_P,j = w Z(m,D), C_q,j = m, C_a,j = w V(m,r), G_Q = Q(m,D), G_R = sum_{s=2..r} C(m,s) + w (3 V(m,r) - 2) + 3 (w - 1). Theorem 2: for every integer n0 >= 2, the split-download scheme of proof.md Part II is perfectly correct and perfectly private, with S_j = h_j, R_j = B_j = ceil(h_j/32768), U_j = h_j, G_A,j = G_P,j = C_q,j = 0, C_a,j = h_j (h_1 = ceil(n0/2), h_2 = floor(n0/2)), G_Q = 0, G_R = 3(n0 - 1). The four direct sums nominated in proof.md Part I section 6 satisfy the coverage and privacy conditions of rules section 5.3; all values match costs.py.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -15,58 +15,58 @@
         "kind": "theorem",
         "data": {
           "family": "finite-differences",
-          "variant": "fd-table-4KiB",
-          "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "variant": "fd-table-4KiB-pairxor",
+          "params": "Theorem 1: integer m, odd integer D, 3 <= D <= m/2, k = 32768; Theorem 2 (split-download): integer n0 >= 2",
+          "costs_sha256": "d3e54e3dc0c1e14faccc79f28f4887b6dcaaceb30f86240983c091d5f881412b",
           "headline_point": {
-            "id": "m66D21",
-            "n0": "2918558157008425451520",
+            "id": "m11D5",
+            "n0": "15138816",
             "s1": [
-              "2417851639229258349412352",
-              "254617606596",
-              "254617606596",
-              "8343309732937728",
-              "66",
-              "50666418987967506870042624",
-              "66",
-              "8343309732937728"
+              "67108864",
+              "67",
+              "67",
+              "2195456",
+              "11",
+              "167772160",
+              "11",
+              "2195456"
             ],
             "s2": [
-              "2417851639229258349412352",
-              "254617606596",
-              "254617606596",
-              "8343309732937728",
-              "66",
-              "50666418987967506870042624",
-              "66",
-              "8343309732937728"
+              "67108864",
+              "67",
+              "67",
+              "2195456",
+              "11",
+              "167772160",
+              "11",
+              "2195456"
             ],
-            "gq": "59931",
-            "gr": "33373493549357438",
+            "gq": "311",
+            "gr": "6619188",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
-            "kind": "copies",
-            "x": "m66D21",
-            "y": "",
-            "a": "1",
+            "kind": "direct_sum",
+            "x": "m11D5",
+            "y": "half6186020913593849282560",
+            "a": "251933776485965",
             "b": "1"
           },
           "exact_scores": {
-            "W": "33373238931751176",
-            "S": "9671406556917033397649408",
-            "C": "33373238931750978",
-            "L": "133493974197490154",
-            "P": "212337082508787060877819904"
+            "W": "3646122749257236761935",
+            "S": "19999999999999947735040",
+            "C": "3646119977985695416331",
+            "L": "20225660526693459003925",
+            "P": "62267473858007505469440"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 33373238931751176 at n = 10^22 (copies of m66D21).",
+      "statement": "Server work W = 3646122749257236761935 at n = 10^22 (nominated direct sum: 251933776485965 copies of m11D5 plus the split-download point half6186020913593849282560).",
       "score": {
-        "numerator": "33373238931751176",
+        "numerator": "3646122749257236761935",
         "denominator": "1"
       },
       "evidence": [
@@ -75,9 +75,9 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 9671406556917033397649408 bits at n = 10^22 (copies of m66D21).",
+      "statement": "Per-server storage S = 19999999999999947735040 bits at n = 10^22 (nominated direct sum: 251933776485965 copies of m11D5 plus the split-download point half6186020913593849282560).",
       "score": {
-        "numerator": "9671406556917033397649408",
+        "numerator": "19999999999999947735040",
         "denominator": "1"
       },
       "evidence": [
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 33373238931750978 bits at n = 10^22 (copies of m66D21).",
+      "statement": "Per-server communication C = 3646119977985695416331 bits at n = 10^22 (nominated direct sum: 251933776485965 copies of m11D5 plus the split-download point half6186020913593849282560).",
       "score": {
-        "numerator": "33373238931750978",
+        "numerator": "3646119977985695416331",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 133493974197490154 gates at n = 10^22 (copies of m66D21).",
+      "statement": "Client work L = 20225660526693459003925 gates at n = 10^22 (nominated direct sum: 251933776485965 copies of m11D5 plus the split-download point half6186020913593849282560).",
       "score": {
-        "numerator": "133493974197490154",
+        "numerator": "20225660526693459003925",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 212337082508787060877819904 units at n = 10^22 (copies of m66D21).",
+      "statement": "Preprocessing P = 62267473858007505469440 units at n = 10^22 (nominated direct sum: 251933776485965 copies of m11D5 plus the split-download point half6186020913593849282560).",
       "score": {
-        "numerator": "212337082508787060877819904",
+        "numerator": "62267473858007505469440",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (FD query circuit, exhaustive; plus split_small_case_test() for Theorem 2), protocol_test() (FD whole protocol) and emit the declared native points and nominations.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -132,6 +132,8 @@
             "maxLength": 32,
             "enum": [
               "small_case_test",
+              "protocol_test",
+              "split_test",
               "size"
             ]
           },
@@ -153,6 +155,10 @@
           "k": 22
         },
         {
+          "mode": "protocol_test",
+          "k": 22
+        },
+        {
           "mode": "size",
           "k": 22
         }
@@ -166,47 +172,75 @@
         "k": 22,
         "pts": [
           {
-            "id": "m66D21",
-            "n0": "2918558157008425451520",
+            "id": "m11D5",
+            "n0": "15138816",
             "s1": [
-              "2417851639229258349412352",
-              "254617606596",
-              "254617606596",
-              "8343309732937728",
-              "66",
-              "50666418987967506870042624",
-              "66",
-              "8343309732937728"
+              "67108864",
+              "67",
+              "67",
+              "2195456",
+              "11",
+              "167772160",
+              "11",
+              "2195456"
             ],
             "s2": [
-              "2417851639229258349412352",
-              "254617606596",
-              "254617606596",
-              "8343309732937728",
-              "66",
-              "50666418987967506870042624",
-              "66",
-              "8343309732937728"
+              "67108864",
+              "67",
+              "67",
+              "2195456",
+              "11",
+              "167772160",
+              "11",
+              "2195456"
             ],
-            "gq": "59931",
-            "gr": "33373493549357438",
+            "gq": "311",
+            "gr": "6619188",
+            "kc": "p",
+            "kp": "p"
+          },
+          {
+            "id": "half6186020913593849282560",
+            "n0": "6186020913593849282560",
+            "s1": [
+              "3093010456796924641280",
+              "94391188256742085",
+              "94391188256742085",
+              "3093010456796924641280",
+              "0",
+              "0",
+              "0",
+              "3093010456796924641280"
+            ],
+            "s2": [
+              "3093010456796924641280",
+              "94391188256742085",
+              "94391188256742085",
+              "3093010456796924641280",
+              "0",
+              "0",
+              "0",
+              "3093010456796924641280"
+            ],
+            "gq": "0",
+            "gr": "18558062740781547847677",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "copies",
-          "x": "m66D21",
-          "y": "",
-          "a": "1",
+          "kind": "direct_sum",
+          "x": "m11D5",
+          "y": "half6186020913593849282560",
+          "a": "251933776485965",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "33373238931751176",
-          "S": "9671406556917033397649408",
-          "C": "33373238931750978",
-          "L": "133493974197490154",
-          "P": "212337082508787060877819904"
+          "W": "3646122749257236761935",
+          "S": "19999999999999947735040",
+          "C": "3646119977985695416331",
+          "L": "20225660526693459003925",
+          "P": "62267473858007505469440"
         }
       }
     }
