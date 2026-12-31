@@ -1,4 +1,7 @@
-"""Cost script of the starter submission: finite differences with 4 KiB records (rules.md revision 6.4).
+"""Cost script: finite differences with 4 KiB records and a pair-XOR client (rules.md revision 6.4).
+
+The scheme, layout, preprocessing, query and answer circuits are the starter submission's; only the
+reconstruction circuit (proof.md section 4.4) differs.
 
 Standard library only, exact integers, deterministic. It evaluates exactly the expressions of the cost theorem in
 proof.md (§5) and lists the native points of the submission. G_Q is a procedure-defined count (rules §3, §8): the
@@ -12,7 +15,7 @@ Parameters: m (number of variables), D (odd degree, 3 <= D <= m/2), k = w = 3276
       S = w 2^m,  R = B = V(m, r),  U = w V(m, r),  GA = m,  GP = w Z(m, D),  Cq = m,  Ca = w V(m, r)
     client:
       GQ = Q(m, D)                                       (index unranking plus m XORs, §4.3; counted by build_query)
-      GR = sum_{s=2..r} C(m, s) + w (4 V(m, r) - 3) + 3 (w - 1)
+      GR = sum_{s=2..r} C(m, s) + w (3 V(m, r) - 2) + 3 (w - 1)   (pair-XOR client, §4.4)
     errors: perfect correctness, perfect privacy.
 """
 from itertools import combinations
@@ -807,28 +810,221 @@ def small_case_test(cases=SMALL_CASES, regime_cases=None, verbose=False):
     return checked
 
 # ----------------------------------------------------------------------------- the cost theorem (§5)
+def GR_formula(m, D, w=W):
+    """Reconstruction gates of proof.md section 4.4 (pair-XOR client): predicates, pair XORs, masks,
+    accumulation, selection."""
+    r = (D - 1) // 2
+    v = V(m, r)
+    return sum(comb(m, s) for s in range(2, r + 1)) + w * (3 * v - 2) + 3 * (w - 1)
+
+
 def point(m, D, w=W):
     if D % 2 == 0 or D < 3 or 2 * D > m:
         raise ValueError("needs odd D with 3 <= D <= m/2")
     r = (D - 1) // 2
     v = V(m, r)
     server = dict(S=w * 2 ** m, R=v, B=v, U=w * v, GA=m, GP=w * Z(m, D), Cq=m, Ca=w * v)
-    GR = sum(comb(m, s) for s in range(2, r + 1)) + w * (4 * v - 3) + 3 * (w - 1)
-    return dict(family="finite-differences", variant="fd-table-4KiB", params=dict(m=m, D=D, k=w),
+    GR = GR_formula(m, D, w)
+    return dict(family="finite-differences", variant="fd-table-4KiB-pairxor", params=dict(m=m, D=D, k=w),
                 source_stated=True, n0=w * comb(m, D), servers=[dict(server), dict(server)],
                 GQ=Q(m, D), GR=GR, kc="perfect", kp="perfect")
 
 
-# The native points this submission declares: for each grid size n = 10^9..10^24, the instance whose padded or
-# copied form has the fewest server work W within S <= 16 n, and the one with the fewest W within the storage cap
-# (31 distinct instances).
-PARAMS = [(16, 5), (20, 7), (23, 5), (23, 9), (27, 11), (29, 5), (29, 7), (32, 13), (33, 9), (35, 15), (36, 9),
-          (36, 15), (40, 17), (41, 11), (41, 17), (43, 13), (45, 19), (46, 13), (51, 15), (52, 23), (53, 17),
-          (53, 23), (56, 17), (56, 25), (60, 19), (61, 27), (64, 21), (65, 29), (66, 21), (70, 23), (74, 25)]
+# ----------------------------------------------------------------------------- reconstruction circuit and
+# whole-protocol simulation at small parameters (supplementary to the closed form of G_R)
+def ball_sets(m, r):
+    """The sets E of [m] with |E| <= r in the fixed public order of the answer: by size, then
+    lexicographically (as sorted tuples)."""
+    from itertools import combinations
+    out = []
+    for size in range(r + 1):
+        out += [tuple(E) for E in combinations(range(m), size)]
+    return out
+
+
+def build_reconstruct(m, D, w):
+    """Reconstruction circuit of proof.md section 4.4 for block width w (a power of two).
+    Inputs: v_0..v_{m-1} (client state 1_S), c_0..c_{log2 w - 1} (copy number, LSB first), then the answer
+    of server 1 (block of E for every E in ball order, w bits each), then the answer of server 2 (same order).
+    Returns (circuit, v wires, c wires, a1 blocks, a2 blocks, output wire)."""
+    r = (D - 1) // 2
+    sets = ball_sets(m, r)
+    c = Circuit()
+    vw = [c.input() for _ in range(m)]
+    cb = w.bit_length() - 1
+    assert 1 << cb == w
+    cw = [c.input() for _ in range(cb)]
+    a1 = [[c.input() for _ in range(w)] for _ in sets]
+    a2 = [[c.input() for _ in range(w)] for _ in sets]
+    # predicates: pi_{} = 1, pi_{p} = v_p, pi_E = pi_{E minus max E} AND v_{max E}
+    pi = {(): None}
+    for E in sets:
+        if len(E) == 1:
+            pi[E] = vw[E[0]]
+        elif len(E) >= 2:
+            pi[E] = c.AND(pi[E[:-1]], vw[E[-1]])
+    acc = None
+    for t, E in enumerate(sets):
+        x = [c.XOR(a1[t][u], a2[t][u]) for u in range(w)]           # pair XOR, w gates
+        if E:
+            x = [c.AND(pi[E], x[u]) for u in range(w)]              # mask, w gates
+        acc = x if acc is None else [c.XOR(acc[u], x[u]) for u in range(w)]   # accumulate, w gates
+    # selection of bit c: tree of w - 1 two-way multiplexers on the bits of c (LSB first)
+    items = [[b] for b in acc]
+    level = 0
+    while len(items) > 1:
+        items = [[c.XOR(items[a][0], c.AND(cw[level], c.XOR(items[a][0], items[a + 1][0])))]
+                 for a in range(0, len(items), 2)]
+        level += 1
+    return c, vw, cw, a1, a2, items[0][0]
+
+
+# (m, D, w, number of databases): the all-zero and all-one databases, then pseudo-random ones
+PROTOCOL_CASES = [(6, 3, 1, 4), (6, 3, 2, 4), (6, 3, 4, 4), (7, 3, 2, 4), (8, 3, 2, 4), (10, 5, 1, 1)]
+
+
+def simulate_protocol(m, D, w, databases):
+    """Whole-protocol simulation of proof.md section 1 with block width w, bit-sliced over every execution
+    (every rank s < C(m, D), every mask z in {0,1}^m and every copy number c < w): preprocessing by the subset
+    zeta transform, the counted query circuit build_query, the answers (reads of blocks int(q_j XOR 1_E) in ball
+    order), and the counted reconstruction circuit build_reconstruct; checks the output equals x_i
+    (i = w*s + c) on every execution for every given database, and checks the reconstruction gate count
+    against GR_formula."""
+    r = (D - 1) // 2
+    sets = ball_sets(m, r)
+    emask = [sum(1 << p for p in E) for E in sets]
+    rc, vw, cw, a1w, a2w, out = build_reconstruct(m, D, w)
+    assert rc.size([out]) == GR_formula(m, D, w), ("GR", m, D, w, rc.size([out]), GR_formula(m, D, w))
+    qc, s_w, z_w, v_w, q2_w = build_query(m, D)
+    subsets = colex_subsets(m, D)
+    N = comb(m, D)
+    M = 1 << m
+    full_z = (1 << M) - 1
+    # query circuit on every (rank, z); execution index e = rank * 2^m + z
+    nq = N * M
+    qcols = []
+    for b in range(len(s_w)):
+        col = 0
+        for rank in range(N):
+            if (rank >> b) & 1:
+                col |= full_z << (rank * M)
+        qcols.append(col)
+    for p in range(m):
+        zc = 0
+        for z in range(M):
+            if (z >> p) & 1:
+                zc |= 1 << z
+        qcols.append(sum(zc << (rank * M) for rank in range(N)))
+    qouts, _ = evaluate_sliced(qc, [col | (1 << nq) for col in qcols], v_w + q2_w)
+    V_of = [0] * nq
+    Q2_of = [0] * nq
+    for p in range(m):
+        ov, oq = qouts[p], qouts[m + p]
+        for e in range(nq):
+            if (ov >> e) & 1:
+                V_of[e] |= 1 << p
+            if (oq >> e) & 1:
+                Q2_of[e] |= 1 << p
+    for e in range(nq):
+        rank, z = e // M, e % M
+        assert V_of[e] == sum(1 << p for p in subsets[rank]) and Q2_of[e] == z ^ V_of[e], ("query", m, D, e)
+    checks = 0
+    ne = nq * w                                  # reconstruction executions: e' = e * w + c
+    ones_w = (1 << w) - 1
+    v_cols = []
+    for p in range(m):
+        col = 0
+        for e in range(nq):
+            if (V_of[e] >> p) & 1:
+                col |= ones_w << (e * w)
+        v_cols.append(col)
+    c_cols = []
+    for b in range(len(cw)):
+        pat = sum(1 << cc for cc in range(w) if (cc >> b) & 1)
+        c_cols.append(sum(pat << (e * w) for e in range(nq)))
+    for x in databases:
+        F = [0] * M
+        for rank, T in enumerate(subsets):
+            F[sum(1 << p for p in T)] = (x >> (w * rank)) & ones_w
+        for p in range(m):
+            for y in range(M):
+                if (y >> p) & 1:
+                    F[y] ^= F[y ^ (1 << p)]
+        cols = {}
+        for p in range(m):
+            cols[vw[p]] = v_cols[p]
+        for b in range(len(cw)):
+            cols[cw[b]] = c_cols[b]
+        for t, em in enumerate(emask):
+            for u in range(w):
+                c1 = c2 = 0
+                for e in range(nq):
+                    z = e % M
+                    if (F[z ^ em] >> u) & 1:                       # server 1 reads block int(q_1 XOR 1_E)
+                        c1 |= ones_w << (e * w)
+                    if (F[Q2_of[e] ^ em] >> u) & 1:                # server 2 reads block int(q_2 XOR 1_E)
+                        c2 |= ones_w << (e * w)
+                cols[a1w[t][u]] = c1
+                cols[a2w[t][u]] = c2
+        columns = [cols[wire] | (1 << ne) for wire in rc.inputs]
+        (got,), _ = evaluate_sliced(rc, columns, [out])
+        got &= (1 << ne) - 1
+        want = 0
+        for e in range(nq):
+            rank = e // M
+            want |= ((x >> (w * rank)) & ones_w) << (e * w)
+        assert got == want, ("protocol", m, D, w)
+        checks += ne
+    return checks
+
+
+def protocol_test():
+    """Runs simulate_protocol on PROTOCOL_CASES with deterministic pseudo-random databases plus the all-zero
+    and all-one databases, and checks the G_R gate count of the built reconstruction circuit for several w."""
+    total = 0
+    h = 0x243F6A8885A308D3
+    for m, D, w, ndb in PROTOCOL_CASES:
+        n0 = w * comb(m, D)
+        dbs = [0, (1 << n0) - 1]
+        while len(dbs) < max(ndb, 3):
+            x = 0
+            for b in range(0, n0, 32):
+                h = (h * 6364136223846793005 + 1442695040888963407) & ((1 << 64) - 1)
+                x |= (h >> 32) << b
+            dbs.append(x & ((1 << n0) - 1))
+        dbs = dbs[:2] + dbs[2:] if ndb >= 3 else dbs[2:3]
+        total += simulate_protocol(m, D, w, dbs)
+    for m, D, w in [(9, 3, 8), (11, 5, 4), (14, 7, 2)]:
+        rc, vw, cw, a1w, a2w, out = build_reconstruct(m, D, w)
+        assert rc.size([out]) == GR_formula(m, D, w)
+    return total
+
+
+# The native points this submission declares at n = 10^22: instances whose copied form is admitted to the
+# n = 10^22 board in the order of rules section 5.4 against the starter board, plus (67, 21) for the nominated direct sum (34 instances, see proof.md section 6).
+PARAMS = [(6, 3), (7, 3), (8, 3), (10, 5), (11, 5), (12, 5), (14, 7), (16, 7), (18, 9), (22, 11), (42, 21),
+          (46, 23), (50, 25), (54, 27), (55, 27), (56, 25), (56, 27), (57, 27), (58, 27), (59, 23), (59, 25),
+          (59, 27), (60, 23), (60, 25), (61, 25), (61, 27), (62, 23), (63, 23), (64, 23), (64, 25), (65, 21),
+          (66, 21), (66, 23), (67, 21)]
 
 
 def native_points(grid_sizes=None, cap=None, w=W):
     return [point(m, D, w) for m, D in PARAMS]
+
+
+# Nominated automatic direct sums (rules section 5.3): (n, X, a, Y, b) with X, Y native point ids.
+NOMINATIONS = [(10 ** 22, "m66D21", 2, "m67D21", 1),
+               (10 ** 22, "m11D5", 291941117267219, "m7D3", 4865685287786995)]
+
+
+def nominations():
+    ids = {"m%dD%d" % (m, D): (m, D) for m, D in PARAMS}
+    out = []
+    for n, x, a, y, b in NOMINATIONS:
+        assert x in ids and y in ids and a >= 1 and b >= 1
+        assert a * point(*ids[x])["n0"] + b * point(*ids[y])["n0"] >= n
+        out.append(dict(n=n, X=x, a=a, Y=y, b=b))
+    return out
 # --- Yukon llm-verifier Docker initial_runs entrypoint (stdin JSON -> stdout JSON) ---
 def _yukon_entrypoint():
     import json as _json, sys as _sys
@@ -852,6 +1048,10 @@ def _yukon_entrypoint():
             out["branches_covered"] = all(r["exhaustive_firings"] > 0 for r in rows if r["params_firings"] > 0)
             out["branch_coverage"] = rows
         print(_json.dumps(out))
+    elif mode == "protocol_test":
+        checked = protocol_test()
+        print(_json.dumps({"mode": "protocol_test", "passed": True, "checked": checked,
+                           "cases": [list(c) for c in PROTOCOL_CASES]}))
     elif mode == "size":
         k = int(req["k"])
         pts = native_points()
@@ -867,7 +1067,9 @@ def _yukon_entrypoint():
                 "kc": "p" if p["kc"] == "perfect" else str(p["kc"]),
                 "kp": "p" if p["kp"] == "perfect" else str(p["kp"]),
             })
-        print(_json.dumps({"mode": "size", "k": k, "count": len(out), "pts": out}))
+        noms = [{"n": str(d["n"]), "X": d["X"], "a": str(d["a"]), "Y": d["Y"], "b": str(d["b"])}
+                for d in nominations() if d["n"] == 10 ** k]
+        print(_json.dumps({"mode": "size", "k": k, "count": len(out), "pts": out, "nominations": noms}))
     else:
         raise ValueError(f"unknown mode: {mode}")
 

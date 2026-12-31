@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "title": "Starter: Finite-difference two-server PIR (4 KiB records) at n = 10^22",
+  "title": "Finite differences with a pair-XOR client and a (66,21)x2 + (67,21) direct sum: W -20.7% at n = 10^22",
   "claims": [
     {
-      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies) is perfectly correct and perfectly private, and its per-server quantities and client gate counts match proof.md section 0 and costs.py.",
+      "statement": "For every odd D with 3 <= D <= m/2, the two-server finite-difference scheme of proof.md (one 4 KiB record per evaluation point, w = 32768 copies, pair-XOR reconstruction client of proof.md section 4.4) is perfectly correct and perfectly private, and its per-server quantities S_j = w 2^m, R_j = B_j = V(m,r), U_j = w V(m,r), G_A,j = m, G_P,j = w Z(m,D), C_q,j = m, C_a,j = w V(m,r) and client gate counts G_Q = Q(m,D), G_R = sum_{s=2..r} C(m,s) + w (3 V(m,r) - 2) + 3 (w - 1) match proof.md section 0 and costs.py; the two direct sums nominated in proof.md section 6 satisfy the coverage and privacy conditions of rules section 5.3.",
       "evidence": [
         "proof.md",
         "costs.py"
@@ -15,9 +15,9 @@
         "kind": "theorem",
         "data": {
           "family": "finite-differences",
-          "variant": "fd-table-4KiB",
+          "variant": "fd-table-4KiB-pairxor",
           "params": "integer m, odd integer D, 3 <= D <= m/2, k = 32768",
-          "costs_sha256": "200dd6a9032225ddcfc536803858e793dc9aa6f5ea5b6c5fcd628e9ea6b87b70",
+          "costs_sha256": "41d722debd5b790bbf09f05434ad18e6cbc768ad919b0ec0ad917263a635e72f",
           "headline_point": {
             "id": "m66D21",
             "n0": "2918558157008425451520",
@@ -42,31 +42,31 @@
               "8343309732937728"
             ],
             "gq": "59931",
-            "gr": "33373493549357438",
+            "gr": "25030183816452478",
             "kc": "p",
             "kp": "p"
           },
           "conversion": {
-            "kind": "copies",
+            "kind": "direct_sum",
             "x": "m66D21",
-            "y": "",
-            "a": "1",
+            "y": "m67D21",
+            "a": "2",
             "b": "1"
           },
           "exact_scores": {
-            "W": "33373238931751176",
+            "W": "26459828295303367",
             "S": "9671406556917033397649408",
-            "C": "33373238931750978",
-            "L": "133493974197490154",
-            "P": "212337082508787060877819904"
+            "C": "26459828295303301",
+            "L": "79380292376007659",
+            "P": "212398372230084237812301824"
           }
         }
       }
     },
     {
-      "statement": "Server work W = 33373238931751176 at n = 10^22 (copies of m66D21).",
+      "statement": "Server work W = 26459828295303367 at n = 10^22 (nominated direct sum: 2 copies of m66D21 plus 1 copy of m67D21, pair-XOR client).",
       "score": {
-        "numerator": "33373238931751176",
+        "numerator": "26459828295303367",
         "denominator": "1"
       },
       "evidence": [
@@ -75,7 +75,7 @@
       ]
     },
     {
-      "statement": "Per-server storage S = 9671406556917033397649408 bits at n = 10^22 (copies of m66D21).",
+      "statement": "Per-server storage S = 9671406556917033397649408 bits at n = 10^22 (nominated direct sum: 2 copies of m66D21 plus 1 copy of m67D21, pair-XOR client).",
       "score": {
         "numerator": "9671406556917033397649408",
         "denominator": "1"
@@ -86,9 +86,9 @@
       ]
     },
     {
-      "statement": "Per-server communication C = 33373238931750978 bits at n = 10^22 (copies of m66D21).",
+      "statement": "Per-server communication C = 26459828295303301 bits at n = 10^22 (nominated direct sum: 2 copies of m66D21 plus 1 copy of m67D21, pair-XOR client).",
       "score": {
-        "numerator": "33373238931750978",
+        "numerator": "26459828295303301",
         "denominator": "1"
       },
       "evidence": [
@@ -97,9 +97,9 @@
       ]
     },
     {
-      "statement": "Client work L = 133493974197490154 gates at n = 10^22 (copies of m66D21).",
+      "statement": "Client work L = 79380292376007659 gates at n = 10^22 (nominated direct sum: 2 copies of m66D21 plus 1 copy of m67D21, pair-XOR client).",
       "score": {
-        "numerator": "133493974197490154",
+        "numerator": "79380292376007659",
         "denominator": "1"
       },
       "evidence": [
@@ -108,9 +108,9 @@
       ]
     },
     {
-      "statement": "Preprocessing P = 212337082508787060877819904 units at n = 10^22 (copies of m66D21).",
+      "statement": "Preprocessing P = 212398372230084237812301824 units at n = 10^22 (nominated direct sum: 2 copies of m66D21 plus 1 copy of m67D21, pair-XOR client).",
       "score": {
-        "numerator": "212337082508787060877819904",
+        "numerator": "212398372230084237812301824",
         "denominator": "1"
       },
       "evidence": [
@@ -123,7 +123,7 @@
     {
       "id": "run_costs",
       "source": "costs.py",
-      "purpose": "Run starter small_case_test() and emit declared native points in the Docker sandbox.",
+      "purpose": "Run small_case_test() (query circuit, exhaustive), protocol_test() (whole protocol with the counted reconstruction circuit) and emit the declared native points in the Docker sandbox.",
       "input_schema": {
         "type": "object",
         "properties": {
@@ -132,6 +132,7 @@
             "maxLength": 32,
             "enum": [
               "small_case_test",
+              "protocol_test",
               "size"
             ]
           },
@@ -150,6 +151,10 @@
       "initial_inputs": [
         {
           "mode": "small_case_test",
+          "k": 22
+        },
+        {
+          "mode": "protocol_test",
           "k": 22
         },
         {
@@ -189,24 +194,52 @@
               "8343309732937728"
             ],
             "gq": "59931",
-            "gr": "33373493549357438",
+            "gr": "25030183816452478",
+            "kc": "p",
+            "kp": "p"
+          },
+          {
+            "id": "m67D21",
+            "n0": "4250943402599228375040",
+            "s1": [
+              "4835703278458516698824704",
+              "298254663984",
+              "298254663984",
+              "9773208829427712",
+              "67",
+              "101394127697232190674567168",
+              "67",
+              "9773208829427712"
+            ],
+            "s2": [
+              "4835703278458516698824704",
+              "298254663984",
+              "298254663984",
+              "9773208829427712",
+              "67",
+              "101394127697232190674567168",
+              "67",
+              "9773208829427712"
+            ],
+            "gq": "61912",
+            "gr": "29319924742979817",
             "kc": "p",
             "kp": "p"
           }
         ],
         "conversion": {
-          "kind": "copies",
+          "kind": "direct_sum",
           "x": "m66D21",
-          "y": "",
-          "a": "1",
+          "y": "m67D21",
+          "a": "2",
           "b": "1"
         },
         "claimed_scores": {
-          "W": "33373238931751176",
+          "W": "26459828295303367",
           "S": "9671406556917033397649408",
-          "C": "33373238931750978",
-          "L": "133493974197490154",
-          "P": "212337082508787060877819904"
+          "C": "26459828295303301",
+          "L": "79380292376007659",
+          "P": "212398372230084237812301824"
         }
       }
     }
